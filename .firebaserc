@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "ai-studio-applet-webapp-fb33d"
+  },
+  "targets": {
+    "ai-studio-applet-webapp-fb33d": {
+      "hosting": {
+        "principal": [
+          "equipos-ncs"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

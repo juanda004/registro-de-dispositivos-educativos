@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definition
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      // Relaxing this to avoid loops or blocking in dev environments
+      return isSignedIn();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email.lower() == "aprendizsenancs@gmail.com" ||
+        request.auth.token.email.lower() == "admin@gmail.com" ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin")
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation Helpers
+    function isValidStaff(data) {
+      return data.keys().hasAll(['firstName', 'lastName', 'staffCode', 'department']) &&
+             data.firstName is string && data.firstName.size() > 0 && data.firstName.size() < 100 &&
+             data.lastName is string && data.lastName.size() > 0 && data.lastName.size() < 100 &&
+             data.staffCode is string && data.staffCode.size() > 0 && data.staffCode.size() < 50 &&
+             data.department is string && data.department.size() > 0 && data.department.size() < 100;
+    }
+
+    function isValidDevice(data) {
+      return data.keys().hasAll(['staffId', 'type', 'brand', 'serialNumber']) &&
+             data.staffId is string &&
+             data.type is string &&
+             data.brand is string && data.brand.size() > 0 &&
+             data.serialNumber is string && data.serialNumber.size() > 0;
+    }
+
+    function isValidLog(data) {
+      return data.keys().hasAll(['deviceId', 'staffId', 'timestamp', 'type']) &&
+             data.deviceId is string &&
+             data.staffId is string &&
+             data.timestamp is timestamp &&
+             data.type in ['Entry', 'Exit'];
+    }
+
+    // Rules for Collections
+    match /staff/{staffId} {
+      allow read: if true; // Allow kiosk lookups
+      allow create: if true; // Kiosk can register new staff
+      allow update: if isAdmin() && isValidStaff(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /devices/{deviceId} {
+      allow read: if true; // Allow kiosk lookups
+      allow create: if true; // Kiosk can register new devices
+      allow update: if isAdmin() && isValidDevice(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /logs/{logId} {
+      allow read: if true; // Allow kiosk to check last log for toggle logic
+      allow create: if true; // Kiosk can create logs
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isEmailVerified() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}

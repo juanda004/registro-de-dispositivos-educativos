@@ -1,0 +1,6 @@
+{
+  "name": "Registro de Dispositivos Educativos",
+  "description": "Sistema para el registro y control de ingreso de laptops y dispositivos del personal en instituciones educativas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "Staff": {
+      "title": "Staff Member",
+      "description": "Information about the educational institution staff member.",
+      "type": "object",
+      "properties": {
+        "staffCode": { "type": "string", "description": "Unique code for barcode scanning (e.g., ID number)" },
+        "firstName": { "type": "string", "description": "First name of the staff member" },
+        "lastName": { "type": "string", "description": "Last name of the staff member" },
+        "email": { "type": "string", "format": "email", "description": "Institutional email" },
+        "department": { "type": "string", "description": "Department or area" },
+        "position": { "type": "string", "description": "Job title or position" },
+        "uid": { "type": "string", "description": "Firebase Auth UID if applicable" }
+      },
+      "required": ["firstName", "lastName", "email", "department"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "A laptop or similar device owned by a staff member.",
+      "type": "object",
+      "properties": {
+        "staffId": { "type": "string", "description": "Reference to the Staff document ID" },
+        "type": { "type": "string", "enum": ["Laptop", "Tablet", "Other"], "description": "Type of device" },
+        "brand": { "type": "string", "description": "Brand of the device" },
+        "model": { "type": "string", "description": "Model of the device" },
+        "serialNumber": { "type": "string", "description": "Serial number for identification" }
+      },
+      "required": ["staffId", "type", "brand", "serialNumber"]
+    },
+    "EntryLog": {
+      "title": "Entry Log",
+      "description": "A record of a device entering or leaving the institution.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "description": "Reference to the Device document ID" },
+        "staffId": { "type": "string", "description": "Reference to the Staff document ID" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Time of the event" },
+        "type": { "type": "string", "enum": ["Entry", "Exit"], "description": "Whether it was an entry or exit" },
+        "notes": { "type": "string", "description": "Optional notes" }
+      },
+      "required": ["deviceId", "staffId", "timestamp", "type"]
+    }
+  },
+  "firestore": {
+    "/staff": { "schema": "Staff", "description": "Collection of staff members" },
+    "/devices": { "schema": "Device", "description": "Collection of registered devices" },
+    "/logs": { "schema": "EntryLog", "description": "Collection of entry/exit logs" }
+  }
+}
